@@ -2,9 +2,9 @@
 
 **Desafio 3 — Meu Gerenciador Financeiro**
 
-- **Integrante 1:** preencher nome completo
-- **Integrante 2:** preencher nome completo
-- **Trilha:** preencher nome da trilha
+- **Integrante 1:** Kaysla Gabriele da Silva Loiola
+- **Integrante 2:**
+- **Trilha:** Desenvolvimento Mobile
 
 Gerenciador financeiro em Dart para registrar receitas e despesas, consultar
 movimentações e acompanhar o saldo. Os dados ficam somente na memória durante
@@ -158,6 +158,6 @@ O `main` deverá ser `Future<void> main() async`, e a opção do menu deverá ch
       sem interromper a execução.
 - [ ] Sair e executar novamente: a memória deve começar vazia.
 - [ ] Executar `dart analyze` e `dart test` depois da integração.
-- [ ] Preencher nomes e trilha e atualizar este README para a versão integrada.
+- [ ] Preencher o nome do segundo integrante e atualizar este README para a versão integrada.
 - [ ] Gravar e enviar o vídeo obrigatório demonstrando o programa completo.
 - [ ] Configurar o repositório remoto e enviar o projeto quando combinado.
