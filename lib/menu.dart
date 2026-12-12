@@ -137,6 +137,21 @@ void consultarPorCategoria(FinanceiroService financeiro) {
     'Categoria: $categoria',
   );
 }
+void removerMovimentacao(FinanceiroService financeiro) {
+  final itens = financeiro.listar();
+  if (itens.isEmpty) {
+    print('Não há movimentações para remover.\n');
+    return;
+  }
+  exibirMovimentacoes(itens, 'Movimentações cadastradas');
+
+  final id = int.tryParse(lerTexto('ID da movimentação a remover: ').trim());
+  if (id == null) {
+    throw FormatException('O identificador deve ser um número inteiro.');
+  }
+  financeiro.remover(id); // lança ArgumentError se o ID não existir
+  print('\nMovimentação #$id removida. Os totais foram atualizados.\n');
+}
 // Executa o menu principal, interagindo com o usuário até que ele decida sair.
 Future<void> executarMenu(FinanceiroService financeiro) async {
   exibirBoasVindas();
@@ -159,6 +174,7 @@ Future<void> executarMenu(FinanceiroService financeiro) async {
         case '5':
             consultarPorCategoria(financeiro);
         case '6':
+            removerMovimentacao(financeiro);
         case '7':
           print('Esta opção ainda está em construção.\n');
         case '0':
