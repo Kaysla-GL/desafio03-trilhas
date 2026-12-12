@@ -152,6 +152,27 @@ void removerMovimentacao(FinanceiroService financeiro) {
   financeiro.remover(id); // lança ArgumentError se o ID não existir
   print('\nMovimentação #$id removida. Os totais foram atualizados.\n');
 }
+/// Simula o carregamento e mostra o resumo financeiro.
+Future<void> exibirResumo(FinanceiroService financeiro) async {
+  print('Carregando resumo financeiro...');
+  await Future.delayed(const Duration(seconds: 1));
+
+  final resumo = financeiro.calcularResumo();
+  print('\n--- Resumo financeiro ---');
+  print('Total de receitas: ${formatarReais(resumo.totalReceitasCentavos)}');
+  print('Total de despesas: ${formatarReais(resumo.totalDespesasCentavos)}');
+  print('Saldo:             ${formatarReais(resumo.saldoCentavos)}');
+
+  print('\nGastos por categoria:');
+  if (resumo.gastosPorCategoria.isEmpty) {
+    print('  Nenhuma despesa cadastrada.');
+  } else {
+    resumo.gastosPorCategoria.forEach((categoria, centavos) {
+      print('  ${capitalizar(categoria)}: ${formatarReais(centavos)}');
+    });
+  }
+  print('');
+}
 // Executa o menu principal, interagindo com o usuário até que ele decida sair.
 Future<void> executarMenu(FinanceiroService financeiro) async {
   exibirBoasVindas();
@@ -176,7 +197,7 @@ Future<void> executarMenu(FinanceiroService financeiro) async {
         case '6':
             removerMovimentacao(financeiro);
         case '7':
-          print('Esta opção ainda está em construção.\n');
+            await exibirResumo(financeiro);
         case '0':
           print('Obrigado por usar o $nomeApp. Até logo!');
           executando = false;
