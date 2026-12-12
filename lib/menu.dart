@@ -1,6 +1,9 @@
 import 'dart:io';
 
 import 'financeiro_service.dart';
+import 'movimentacao.dart';
+import 'valores.dart';
+import 'financeiro_service.dart';
 
 const nomeApp = 'Bolso em Dia';
 
@@ -45,7 +48,45 @@ String mensagemDeErro(Object erro) {
   }
   return erro.toString();
 }
+/// Lê um texto e recusa respostas vazias.
+String lerTextoObrigatorio(String pergunta, String campo) {
+  final texto = lerTexto(pergunta).trim();
+  if (texto.isEmpty) {
+    throw ArgumentError('$campo não pode ficar em branco.');
+  }
+  return texto;
+}
 
+String capitalizar(String texto) {
+  if (texto.isEmpty) {
+    return texto;
+  }
+  return '${texto[0].toUpperCase()}${texto.substring(1)}';
+}
+
+void cadastrarMovimentacao(
+  FinanceiroService financeiro,
+  TipoMovimentacao tipo,
+) {
+  final nomeTipo = tipo.name; // 'receita' ou 'despesa'
+  print('--- Cadastrar $nomeTipo ---');
+
+  final descricao = lerTextoObrigatorio('Descrição: ', 'A descrição');
+  final valorCentavos = converterParaCentavos(lerTexto('Valor (ex.: 25,90): '));
+  final categoria = lerTextoObrigatorio('Categoria: ', 'A categoria');
+
+  final item = financeiro.cadastrar(
+    descricao: descricao,
+    valorCentavos: valorCentavos,
+    tipo: tipo,
+    categoria: categoria,
+  );
+  print(
+    '\n${capitalizar(nomeTipo)} cadastrada com sucesso! '
+    'ID: ${item.id} | ${formatarReais(item.valorCentavos)}\n',
+  );
+}
+// Executa o menu principal, interagindo com o usuário até que ele decida sair.
 Future<void> executarMenu(FinanceiroService financeiro) async {
   exibirBoasVindas();
   var executando = true;
@@ -57,7 +98,9 @@ Future<void> executarMenu(FinanceiroService financeiro) async {
       print('');
       switch (opcao) {
         case '1':
+            cadastrarMovimentacao(financeiro, TipoMovimentacao.receita);
         case '2':
+            cadastrarMovimentacao(financeiro, TipoMovimentacao.despesa);
         case '3':
         case '4':
         case '5':
