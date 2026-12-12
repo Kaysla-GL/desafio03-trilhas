@@ -86,6 +86,57 @@ void cadastrarMovimentacao(
     'ID: ${item.id} | ${formatarReais(item.valorCentavos)}\n',
   );
 }
+String linhaMovimentacao(Movimentacao item) {
+  final id = '#${item.id}'.padRight(5);
+  final descricao = item.descricao.padRight(24);
+  final valor = formatarReais(item.valorCentavos).padLeft(14);
+  final tipo = item.tipo.name.padRight(8);
+  return '$id $descricao $valor  $tipo ${item.categoria}';
+}
+
+void exibirMovimentacoes(List<Movimentacao> itens, String titulo) {
+  print('--- $titulo ---');
+  if (itens.isEmpty) {
+    print('Nenhuma movimentação encontrada.\n');
+    return;
+  }
+  final id = 'ID'.padRight(5);
+  final descricao = 'Descrição'.padRight(24);
+  final valor = 'Valor'.padLeft(14);
+  final tipo = 'Tipo'.padRight(8);
+  print('$id $descricao $valor  $tipo Categoria');
+  for (final item in itens) {
+    print(linhaMovimentacao(item));
+  }
+  print('Total: ${itens.length} registro(s).\n');
+}
+
+void consultarPorTipo(FinanceiroService financeiro) {
+  print('--- Filtrar por tipo ---');
+  print('1 - Receitas');
+  print('2 - Despesas');
+  final opcao = lerTexto('Escolha o tipo: ').trim();
+  final tipo = switch (opcao) {
+    '1' => TipoMovimentacao.receita,
+    '2' => TipoMovimentacao.despesa,
+    _ => throw ArgumentError('Tipo inválido. Digite 1 ou 2.'),
+  };
+  print('');
+  exibirMovimentacoes(
+    financeiro.filtrarPorTipo(tipo),
+    'Movimentações do tipo ${tipo.name}',
+  );
+}
+
+void consultarPorCategoria(FinanceiroService financeiro) {
+  print('--- Filtrar por categoria ---');
+  final categoria = lerTextoObrigatorio('Categoria: ', 'A categoria');
+  print('');
+  exibirMovimentacoes(
+    financeiro.filtrarPorCategoria(categoria),
+    'Categoria: $categoria',
+  );
+}
 // Executa o menu principal, interagindo com o usuário até que ele decida sair.
 Future<void> executarMenu(FinanceiroService financeiro) async {
   exibirBoasVindas();
@@ -102,8 +153,11 @@ Future<void> executarMenu(FinanceiroService financeiro) async {
         case '2':
             cadastrarMovimentacao(financeiro, TipoMovimentacao.despesa);
         case '3':
+            exibirMovimentacoes(financeiro.listar(), 'Todas as movimentações');
         case '4':
+            consultarPorTipo(financeiro);
         case '5':
+            consultarPorCategoria(financeiro);
         case '6':
         case '7':
           print('Esta opção ainda está em construção.\n');
