@@ -1,4 +1,6 @@
 import 'movimentacao.dart';
+import 'movimentacao.dart';
+import 'valores.dart';
 
 class ResumoFinanceiro {
   final int totalReceitasCentavos;

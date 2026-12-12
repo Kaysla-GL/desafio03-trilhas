@@ -3,21 +3,38 @@
 **Desafio 3 — Meu Gerenciador Financeiro**
 
 - **Integrante 1:** Kaysla Gabriele da Silva Loiola
-- **Integrante 2:**
+- **Integrante 2:** Sergio Henrique Lopes Avis Junior
 - **Trilha:** Desenvolvimento Mobile
 
 Gerenciador financeiro em Dart para registrar receitas e despesas, consultar
 movimentações e acompanhar o saldo. Os dados ficam somente na memória durante
 a execução. Não utiliza Flutter, banco de dados ou APIs externas.
 
-## Etapa atual
+## Status
 
-Esta é a primeira parte do trabalho da dupla: classes, regras financeiras e
-testes. O `dart run` executa uma demonstração com dados fictícios, **ainda sem
-menu interativo**. O segundo integrante implementará o menu e o carregamento
-assíncrono antes da entrega.
+Projeto **completo**: classes, regras financeiras, testes e o **menu
+interativo** com resumo assíncrono estão prontos. O `dart run` abre o menu e
+ele só fecha quando a pessoa escolhe **0 - Sair** (ou quando o terminal não tem
+mais entrada).
 
-## Funcionalidades da base
+## Menu
+
+```text
+1 - Cadastrar receita
+2 - Cadastrar despesa
+3 - Listar movimentações
+4 - Filtrar por tipo
+5 - Filtrar por categoria
+6 - Remover pelo identificador
+7 - Consultar resumo financeiro
+0 - Sair
+```
+
+Entradas inválidas (opção inexistente, descrição ou categoria em branco, valor
+inválido, ID não numérico ou inexistente) mostram uma mensagem de erro e voltam
+ao menu, sem encerrar o programa.
+
+## Funcionalidades
 
 - Cadastro de receitas e despesas com ID único, descrição, valor, tipo e categoria.
 - Listagem e filtros por tipo ou categoria.
@@ -41,8 +58,9 @@ dart pub get
 dart run
 ```
 
-A demonstração registra uma receita fictícia de R$ 1500,00 e uma despesa de
-R$ 125,50, resultando no saldo **R$ 1374,50**.
+Exemplo para testar (dados fictícios): cadastre uma receita de R$ 1500,00 e
+duas despesas de R$ 125,50 e R$ 24,50 em Alimentação. O resumo deve mostrar
+receitas R$ 1500,00, despesas R$ 150,00 e saldo **R$ 1350,00**.
 
 ## Testes
 
@@ -61,17 +79,19 @@ Projeto iniciado com `dart create --template=console --force .`, mantendo a
 estrutura gerada pelo Dart:
 
 ```text
-bin/desafio_kaysla_03.dart       Demonstração; será substituída pelo menu
+bin/desafio_kaysla_03.dart       Ponto de entrada: cria o serviço e inicia o menu
+lib/menu.dart                   Menu, leitura do terminal e resumo assíncrono
 lib/desafio_kaysla_03.dart       Exportações para importar a base
 lib/movimentacao.dart           Classe Movimentacao e enum dos tipos
 lib/financeiro_service.dart     Regras, List de registros e resumo com Map
 lib/valores.dart                Conversão e formatação monetária
-test/desafio_kaysla_03_test.dart Testes automatizados
+test/desafio_kaysla_03_test.dart Testes das regras financeiras
+test/menu_test.dart             Testes das funções auxiliares do menu
 ```
 
-## Como o segundo integrante utiliza a base
+## Como o menu utiliza a base
 
-Importe a biblioteca e mantenha **uma única instância** do serviço fora do laço
+O menu importa a biblioteca e mantém **uma única instância** do serviço fora do laço
 do menu:
 
 ```dart
@@ -114,50 +134,39 @@ Não arredonda frações de centavo silenciosamente.
 - Se `stdin.readLineSync()` retornar `null`, encerre a interação em vez de
   repetir leituras indefinidamente.
 
-### Parte do segundo integrante
+### Resumo assíncrono
 
-Substituir a demonstração em `bin/` pelo ponto de entrada do menu. As funções
-auxiliares podem ficar em `lib/menu.dart`. Implementar:
-
-1. Menu em laço com cadastro, listagem, filtros, remoção, resumo e saída.
-2. Leitura com `stdin.readLineSync()`, validações e mensagens de erro.
-3. Listagem de todos os dados e identificadores; mensagem para listas vazias.
-4. Resumo assíncrono com `Future`, `async`, `await` e `Future.delayed`.
-
-A simulação de carregamento fica na apresentação, sem duplicar os cálculos:
-
-```dart
-Future<void> exibirResumo(FinanceiroService financeiro) async {
-  print('Carregando resumo financeiro...');
-  await Future.delayed(const Duration(seconds: 1));
-  final resumo = financeiro.calcularResumo();
-  print('Receitas: ${formatarReais(resumo.totalReceitasCentavos)}');
-  print('Despesas: ${formatarReais(resumo.totalDespesasCentavos)}');
-  print('Saldo: ${formatarReais(resumo.saldoCentavos)}');
-  resumo.gastosPorCategoria.forEach((categoria, centavos) {
-    print('$categoria: ${formatarReais(centavos)}');
-  });
-}
-```
-
-O `main` deverá ser `Future<void> main() async`, e a opção do menu deverá chamar
-`await exibirResumo(financeiro)`, para não mostrar o próximo menu antes do resumo.
+A simulação de carregamento fica em `exibirResumo`, em `lib/menu.dart`, sem
+duplicar os cálculos. Ela mostra "Carregando resumo financeiro...", aguarda
+`Future.delayed` de 1 segundo e depois exibe os valores. O `main` é
+`Future<void> main() async` e a opção 7 usa `await`, então o menu só reaparece
+depois do resumo.
 
 ## Checklist da entrega conjunta
 
-- [ ] Integrar o menu e o carregamento assíncrono.
-- [ ] Testar listas e resumo vazios.
-- [ ] Cadastrar receita R$ 1500,00 e despesas R$ 125,50 e R$ 24,50 em Alimentação:
+- [x] Integrar o menu e o carregamento assíncrono.
+- [x] Testar listas e resumo vazios.
+- [x] Cadastrar receita R$ 1500,00 e despesas R$ 125,50 e R$ 24,50 em Alimentação:
       receitas R$ 1500,00, despesas R$ 150,00, saldo R$ 1350,00 e alimentação
       R$ 150,00.
-- [ ] Conferir os filtros por tipo e categoria.
-- [ ] Remover a despesa de R$ 24,50: saldo R$ 1374,50.
-- [ ] Remover a receita: saldo R$ -125,50.
-- [ ] Conferir mensagem de carregamento antes do resultado.
-- [ ] Tentar opções inválidas, ID inexistente, campos vazios e valores inválidos,
+- [x] Conferir os filtros por tipo e categoria.
+- [x] Remover a despesa de R$ 24,50: saldo R$ 1374,50.
+- [x] Remover a receita: saldo R$ -125,50.
+- [x] Conferir mensagem de carregamento antes do resultado.
+- [x] Tentar opções inválidas, ID inexistente, campos vazios e valores inválidos,
       sem interromper a execução.
-- [ ] Sair e executar novamente: a memória deve começar vazia.
-- [ ] Executar `dart analyze` e `dart test` depois da integração.
-- [ ] Preencher o nome do segundo integrante e atualizar este README para a versão integrada.
+- [x] Sair e executar novamente: a memória deve começar vazia.
+- [x] Executar `dart analyze` e `dart test` depois da integração.
+- [x] Preencher o nome do segundo integrante e atualizar este README para a versão integrada.
 - [ ] Gravar e enviar o vídeo obrigatório demonstrando o programa completo.
 - [ ] Configurar o repositório remoto e enviar o projeto quando combinado.
+
+## Uso de IA
+
+Usamos IA  como apoio. SOBRE O QUE VOCÊS FIZERAM: **Organizoua ideia e separação de partes para um tranalho justo entre membros  da equipe, melhoria na parte organizacional do codigo de forma mais limpa e descritiva e ajuda na parte de descrição dos commits paras facil entendimento de ambas as partes.**
+
+- **Como ajudou:** sugeriu a organização do menu em `lib/menu.dart` e exemplos
+  de leitura, validação e `try/catch`.
+- **O que adaptamos:** nomes, textos do menu, formato da listagem e do resumo.
+- **Como verificamos:** `dart analyze`, `dart test` e `dart run` passando por
+  todas as opções, com entradas válidas e inválidas.
